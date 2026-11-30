@@ -1639,3 +1639,19 @@ main { counter-reset: sec; }
   .band .band-text > * + * { margin-top: 28px; }
   .band .band-text > .label + h2 { margin-top: 14px; }
 }
+
+/* ---------- Phones: tighter vertical spacing (Nov 2026) ----------
+   The desktop gaps (two to four grid cells) left whole screens of empty paper on a
+   phone. Roughly halved here, keeping the same order of sizes. */
+@media (max-width: 720px) {
+  .hero { padding-top: 0; }
+  .page-head { padding-top: 14px; }
+  .notfound { padding-block: var(--u); }
+  .section { margin-top: var(--u); padding-top: var(--u); }
+  .sec-head { margin-bottom: 42px; }  /* leaves room for the numbered tabs on the cards below */
+  .hero-grid, .about-grid, .contact-grid, .p-layout { row-gap: var(--u); }
+  .about-grid, .contact-grid, .p-layout { padding-bottom: 0; }
+  .cta-band { margin-top: calc(var(--u) * 2); }
+  .site-footer { margin-top: calc(var(--u) * 2); }
+  .site-footer .wrap { padding-top: var(--u); row-gap: var(--u); padding-bottom: calc(var(--u) * 3); }
+}
