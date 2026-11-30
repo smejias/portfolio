@@ -1629,6 +1629,13 @@ main { counter-reset: sec; }
   .band { align-items: center; }
   .band-actions .band-photo { margin: -28px 6px 7px 0; }
 }
+/* Phones and tablets: the snapshot is pinned to the top-right corner over the sun,
+   and a float spacer makes the title wrap around it, so the actions follow the text. */
 @media (max-width: 899px) {
-  .band-photo { width: 150px; justify-self: start; rotate: -3deg; margin-left: 4px; }
+  .band-photo { position: absolute; top: 20px; right: 16px; width: 108px; padding: 5px 5px 16px; border-radius: 3px; box-shadow: 4px 4px 0 var(--ink); rotate: 6deg; z-index: 1; }
+  .band-photo::before { width: 46px; height: 15px; top: -8px; }
+  .band-text { display: block; }
+  .band-text::before { content: ""; float: right; width: 104px; height: 112px; margin-left: 10px; }
+  .band .band-text > * + * { margin-top: 28px; }
+  .band .band-text > .label + h2 { margin-top: 14px; }
 }
