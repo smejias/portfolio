@@ -539,6 +539,7 @@
         if (owner.matches('.side-block h2, .sec-head h2, .sec-head .hand')) continue;  /* small caps label: the 28px nudge would push it into the chips below */
         if (owner.closest('figcaption')) continue;  /* captions keep a fixed distance from their image, not from the rule */
         if (owner.closest('.hero-copy, .ct-hero-copy')) continue;  /* hero text is aligned to the photo beside it instead */
+        if (owner.closest('.page-head')) continue;  /* title blocks keep their CSS spacing: a nudge pushed the title into the back button and opened gaps under it */
         owners.push({ el: owner, node: tn });
       }
     });
@@ -661,7 +662,8 @@
     { id: 'hello',  title: 'Say hello',         hint: 'Copy my email, book a call, grab the CV or open LinkedIn.' }
   ];
   var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  var mission = null, missionMem = null, missionToastT = 0;
+  var mission = null, missionMem = null, missionToastT = 0, missionHotT = 0, missionPending = {};
+  var CONFETTI = ['#2A44C4', '#B33A0A', '#16213E', '#FFD666', '#FF8A3D'];
 
   function missionLoad() {
     var raw = null, s = null;
@@ -690,13 +692,14 @@
     el.innerHTML =
       '<div class="quest-panel" id="quest-panel" hidden>' +
         '<span class="quest-tape" aria-hidden="true"></span>' +
+        '<span class="quest-stamp" aria-hidden="true">Complete</span>' +
         '<p class="quest-kicker">Mission brief</p>' +
         '<p class="quest-title">Get to know the designer</p>' +
         '<ol class="quest-list">' + items + '</ol>' +
         '<p class="quest-thanks" hidden>Thanks for taking the tour.</p>' +
         '<p class="quest-note">Saved on this device only. <button type="button" class="quest-hide">Hide mission</button></p>' +
       '</div>' +
-      '<p class="quest-toast" role="status" aria-live="polite"></p>' +
+      '<div class="quest-toast" role="status" aria-live="polite"></div>' +
       '<button class="btn quest-pill" type="button" aria-expanded="false" aria-controls="quest-panel">' +
         '<span class="quest-pips" aria-hidden="true">' + pips + '</span>' +
         '<span class="quest-label"><span class="quest-word">Mission</span> <b class="quest-count"></b></span>' +
@@ -726,42 +729,102 @@
     var el = missionEl();
     if (!el) return;
     var n = 0, next = null;
-    MISSION.forEach(function (o) { if (mission.done[o.id]) n++; else if (!next) next = o.id; });
+    function isDone(id) { return mission.done[id] && !missionPending[id]; }
+    MISSION.forEach(function (o) { if (isDone(o.id)) n++; else if (!next) next = o.id; });
     var all = n === MISSION.length;
     $$('.quest-list li', el).forEach(function (li) {
-      var id = li.getAttribute('data-q'), d = !!mission.done[id];
+      var id = li.getAttribute('data-q'), d = !!isDone(id);
       li.classList.toggle('is-done', d);
       li.classList.toggle('is-next', !d && id === next);
       $('.quest-state', li).textContent = d ? 'Done: ' : 'To do: ';
       $('.quest-box', li).classList.toggle('just', id === just);
     });
-    $$('.quest-pips i', el).forEach(function (p, i) { p.classList.toggle('on', i < n); });
+    $$('.quest-pips i', el).forEach(function (p, i) {
+      p.classList.toggle('on', i < n);
+      p.classList.toggle('fresh', !!just && i === n - 1);
+    });
     el.classList.toggle('is-complete', all);
-    $('.quest-word', el).textContent = all ? 'Mission complete' : 'Mission';
+    $('.quest-word', el).textContent = all ? 'Mission done' : 'Mission';
     var c = $('.quest-count', el); c.textContent = n + '/' + MISSION.length; c.hidden = all;
     $('.quest-title', el).textContent = all ? 'Mission complete' : 'Get to know the designer';
     $('.quest-kicker', el).textContent = all ? 'Debrief' : 'Mission brief';
     $('.quest-thanks', el).hidden = !all;
   }
 
-  function missionToast(text) {
-    var el = missionEl();
-    if (!el || !$('.quest-panel', el).hidden) return;
-    var t = $('.quest-toast', el);
-    t.textContent = text;
-    t.classList.add('is-on');
-    clearTimeout(missionToastT);
-    missionToastT = setTimeout(function () { t.classList.remove('is-on'); }, 3800);
+  /* A short burst of paper confetti. Skipped when the visitor prefers reduced motion. */
+  function missionBurst(x, y, count, wide) {
+    if (reduce || !doc.body.animate) return;
+    var layer = doc.createElement('div');
+    layer.className = 'quest-confetti';
+    layer.style.left = x + 'px';
+    layer.style.top = y + 'px';
+    doc.body.appendChild(layer);
+    for (var i = 0; i < count; i++) {
+      var piece = doc.createElement('i');
+      var w = 6 + Math.random() * 7, h = Math.random() < 0.5 ? w : w * 2.2;
+      piece.style.cssText = 'width:' + w + 'px;height:' + h + 'px;background:' + CONFETTI[i % CONFETTI.length];
+      layer.appendChild(piece);
+      var ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * (wide ? 1.7 : 1.15);
+      var dist = (wide ? 90 : 60) + Math.random() * (wide ? 150 : 100);
+      var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist, rot = (Math.random() - 0.5) * 720;
+      piece.animate([
+        { transform: 'translate(0,0) rotate(0deg) scale(0.4)', opacity: 1 },
+        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot * 0.6 + 'deg) scale(1)', opacity: 1, offset: 0.45 },
+        { transform: 'translate(' + dx * 1.15 + 'px,' + (dy + 70 + Math.random() * 50) + 'px) rotate(' + rot + 'deg) scale(0.9)', opacity: 0 }
+      ], { duration: 850 + Math.random() * 550, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+    }
+    window.setTimeout(function () { if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1700);
   }
 
-  function missionDo(id) {
+  function missionToast(n, all, title) {
+    var el = missionEl();
+    if (!el || !$('.quest-panel', el).hidden) return null;
+    var t = $('.quest-toast', el);
+    var segs = MISSION.map(function (o, i) { return '<i class="' + (i < n - 1 ? 'on' : i === n - 1 ? 'on now' : '') + '"></i>'; }).join('');
+    t.innerHTML = '<span class="qt-icon">' + CHECK_SVG + '</span><span class="qt-body">' +
+      '<span class="qt-kicker">' + (all ? 'Mission complete' : 'Objective ' + n + '/' + MISSION.length + ' complete') + '</span>' +
+      '<b class="qt-title">' + title + '</b><span class="qt-bar" aria-hidden="true">' + segs + '</span></span>';
+    t.classList.remove('is-on');
+    void t.offsetWidth;   /* restart the entrance animation */
+    t.classList.add('is-on');
+    window.clearTimeout(missionToastT);
+    missionToastT = window.setTimeout(function () { t.classList.remove('is-on'); }, all ? 6500 : 5000);
+    return $('.qt-icon', t);
+  }
+
+  function missionCelebrate(id) {
+    delete missionPending[id];
+    missionRender(id);
+    var el = missionEl();
+    if (!el) return;
+    var n = 0;
+    MISSION.forEach(function (o) { if (mission.done[o.id]) n++; });
+    var all = n === MISSION.length;
+    var o = MISSION.filter(function (x) { return x.id === id; })[0];
+    var pill = $('.quest-pill', el);
+    pill.classList.remove('bump', 'is-hot');
+    void pill.offsetWidth;
+    pill.classList.add('bump', 'is-hot');
+    window.clearTimeout(missionHotT);
+    missionHotT = window.setTimeout(function () { pill.classList.remove('is-hot'); }, 3200);
+    var icon = missionToast(n, all, all ? 'Thanks for the visit' : o.title);
+    var anchor = icon || $('.quest-list li[data-q="' + id + '"] .quest-box', el) || pill;
+    window.requestAnimationFrame(function () {
+      var r = anchor.getBoundingClientRect();
+      missionBurst(r.left + r.width / 2, r.top + r.height / 2, all ? 64 : 24, all);
+    });
+  }
+
+  function missionDo(id, delay) {
     if (!mission || mission.hidden || mission.done[id]) return;
     mission.done[id] = 1;
     missionSave();
-    missionRender(id);
-    var all = MISSION.every(function (o) { return mission.done[o.id]; });
-    var o = MISSION.filter(function (x) { return x.id === id; })[0];
-    missionToast(all ? 'Mission complete. Thanks for the visit.' : 'Objective complete: ' + o.title);
+    if (delay) {
+      missionPending[id] = true;
+      window.setTimeout(function () { missionCelebrate(id); }, delay);
+    } else {
+      missionCelebrate(id);
+    }
   }
 
   function missionWatch(el, id) {
@@ -788,7 +851,7 @@
       }, true);
     }
     var h1 = $('main h1', scope || doc), title = h1 ? h1.textContent : '';
-    if ($('.page-head--card', scope || doc) || /into the wild/i.test(title)) missionDo('work');
+    if ($('.page-head--card', scope || doc) || /into the wild/i.test(title)) missionDo('work', 900);
     if (/into the wild/i.test(title)) missionWatch($('.p-next', scope || doc), 'study');
     if (/about me/i.test(title)) missionWatch($('.cta-band', scope || doc), 'career');
     missionRender();

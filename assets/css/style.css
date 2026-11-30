@@ -2044,18 +2044,70 @@ a.book.is-away { opacity: 0; translate: 0 24px; pointer-events: none; visibility
 .quest-hide:hover { color: var(--ink); }
 
 .quest-toast {
-  position: absolute; left: 0; bottom: 58px; margin: 0; max-width: min(300px, calc(100vw - 28px)); width: max-content;
-  display: flex; align-items: center; gap: 8px; padding: 10px 14px; pointer-events: none;
-  background: var(--card); color: var(--ink); border: var(--ui-bw) solid var(--ink); border-radius: var(--r);
-  box-shadow: 0 8px 22px rgba(22, 33, 62, 0.16); font: 600 14px/1.3 var(--f-body);
-  opacity: 0; translate: 0 8px; transition: opacity 0.2s ease, translate 0.25s var(--ease-pop);
+  position: absolute; left: 0; bottom: 58px; width: min(320px, calc(100vw - 28px)); pointer-events: none; transform-origin: 0 100%;
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  background: var(--accent); color: var(--on-accent); border: var(--ui-bw) solid var(--ink); border-radius: var(--r-lg);
+  box-shadow: 0 16px 36px rgba(22, 33, 62, 0.3);
+  opacity: 0; translate: 0 14px; transition: opacity 0.25s ease, translate 0.3s ease;
 }
 .quest-toast:empty { display: none; }
-.quest-toast::before { content: "✓"; flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800; }
-.quest-toast.is-on { opacity: 1; translate: 0 0; }
+.quest-toast.is-on { opacity: 1; translate: 0 0; animation: quest-toast-in 0.65s var(--ease-pop) both; }
+@keyframes quest-toast-in {
+  0% { opacity: 0; transform: translateY(28px) scale(0.88) rotate(-2deg); }
+  55% { opacity: 1; transform: translateY(-5px) scale(1.04) rotate(0.6deg); }
+  100% { opacity: 1; transform: none; }
+}
+.qt-icon { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: #FFD666; color: var(--ink); border: var(--ui-bw) solid var(--ink); border-radius: 10px; }
+.qt-icon svg { width: 22px; height: 22px; animation: quest-stamp 0.55s var(--ease-pop) 0.22s both; }
+.qt-icon::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #FFD666; pointer-events: none; animation: quest-ring 0.85s ease-out 0.4s both; }
+@keyframes quest-ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(2); opacity: 0; } }
+.qt-body { min-width: 0; flex: 1; }
+.qt-kicker { display: block; font: 500 11px/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; }
+.qt-title { display: block; margin-top: 6px; font: 400 21px/1.15 var(--f-display); }
+.qt-bar { display: flex; gap: 4px; margin-top: 11px; }
+.qt-bar i { position: relative; flex: 1; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, 0.28); }
+.qt-bar i.on::after { content: ""; position: absolute; inset: 0; background: #FFD666; transform-origin: 0 50%; }
+.qt-bar i.now::after { animation: quest-fill 0.55s ease-out 0.35s both; }
+@keyframes quest-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* The button reacts too: it bumps, turns blue for a moment, and the new dot pops. */
+.quest-pill.bump { animation: quest-bump 0.75s var(--ease-pop); }
+@keyframes quest-bump {
+  0% { transform: none; } 18% { transform: scale(1.14) rotate(-3deg); } 42% { transform: scale(0.97) rotate(2deg); }
+  68% { transform: scale(1.04) rotate(-1deg); } 100% { transform: none; }
+}
+.quest-pill.is-hot, .quest.is-complete .quest-pill { background: var(--accent); color: var(--on-accent); }
+.quest-pill.is-hot:hover, .quest.is-complete .quest-pill:hover { background: color-mix(in srgb, var(--accent) 88%, #fff); }
+.quest-pill.is-hot .quest-pips i, .quest.is-complete .quest-pips i { border-color: var(--on-accent); }
+.quest-pill.is-hot .quest-pips i.on, .quest.is-complete .quest-pips i { background: #FFD666; border-color: #FFD666; }
+.quest-pips i.fresh { animation: quest-pip 0.65s var(--ease-pop) 0.15s both; }
+@keyframes quest-pip { 0% { transform: scale(0.2); } 55% { transform: scale(2); } 100% { transform: scale(1); } }
+
+.quest-stamp {
+  display: none; position: absolute; top: 20px; right: 16px; padding: 5px 9px; rotate: -8deg;
+  font: 700 12px/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ok);
+  border: 2px solid var(--ok); border-radius: 4px; opacity: 0.9;
+}
+.quest.is-complete .quest-stamp { display: block; animation: quest-stamp-big 0.55s var(--ease-pop) both; }
+@keyframes quest-stamp-big { 0% { scale: 2.4; rotate: -22deg; opacity: 0; } 60% { scale: 0.92; opacity: 1; } 100% { scale: 1; rotate: -8deg; opacity: 0.9; } }
+
+.quest-confetti { position: fixed; z-index: 70; width: 0; height: 0; pointer-events: none; }
+.quest-confetti i { position: absolute; left: 0; top: 0; border-radius: 1px; will-change: transform, opacity; }
 
 @media (prefers-reduced-motion: reduce) {
-  .quest-panel, .quest-box.just svg, .quest-pill.ping::after { animation: none; }
+  .quest-panel, .quest-box.just svg, .quest-pill.ping::after, .quest-toast.is-on, .qt-icon svg, .qt-icon::after, .qt-bar i.now::after,
+  .quest-pill.bump, .quest-pips i.fresh, .quest.is-complete .quest-stamp { animation: none; }
   .quest-toast { transition: opacity 0.2s ease; translate: 0 0; }
 }
 @media print { .quest { display: none; } }
+
+/* ---------- Page heads: steady spacing ---------- */
+.page-head .wrap > .back.btn { margin-bottom: 14px; }
+.hero-card > .back.btn + h1 { margin-top: 12px; }
+.hero-card > .back.btn + .label { margin: 14px 0 6px; }
+.hero-card > .label + h1 { margin-top: 0; }
+
+/* Mission: tidy the finished state */
+.quest.is-complete .quest-pips { display: none; }
+.quest.is-complete .quest-word::before { content: "✓"; margin-right: 8px; color: #FFD666; }
+.quest-stamp { top: 6px; right: 14px; padding: 4px 8px; font-size: 11px; }
