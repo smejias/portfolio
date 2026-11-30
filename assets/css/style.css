@@ -1498,7 +1498,8 @@ main { counter-reset: sec; }
 /* A card alone in its stage: the extra height from the ruled-line rounding splits top and bottom. */
 .stage > .stage-card { justify-content: center; }
 
-/* Booking button: bottom-right on every screen, so it never covers the top of a page. */
-.book { top: auto; bottom: 24px; right: 24px; }
-.site-footer .wrap { padding-bottom: calc(var(--u) * 4); }
-@media (max-width: 720px) { .book { bottom: 14px; right: 14px; } }
+/* Booking: on desktop it lives in the header, next to the CV (the header stays on screen
+   while scrolling). On phones the header has no room, so it floats bottom-right instead. */
+.nav-book svg { width: 16px; height: 16px; flex: none; }
+@media (min-width: 721px) { .book { display: none; } }
+@media (max-width: 720px) { .nav-book { display: none; } }
