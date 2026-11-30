@@ -28,13 +28,16 @@
     var text = btn.getAttribute('data-copy');
     var box = btn.closest('.email-box');
     var target = box && box.querySelector('.addr, a');
-    var status = box && box.querySelector('.copy-status');
-    if (box && !status) {
+    /* When the whole box is the button, the live status sits next to it, not inside its label. */
+    var holder = box && (box === btn ? box.parentNode : box);
+    var status = holder && holder.querySelector('.copy-status');
+    if (holder && !status) {
       status = doc.createElement('span');
       status.className = 'copy-status';
       status.setAttribute('role', 'status');
-      box.appendChild(status);
+      holder.appendChild(status);
     }
+    var lbl = btn.querySelector('.lbl');
 
     function done(ok) {
       var msg = ok ? 'Copied' : 'Press Ctrl+C';
@@ -45,7 +48,12 @@
       slip.setAttribute('aria-hidden', 'true');
       slip.textContent = msg;
       btn.appendChild(slip);
-      window.setTimeout(function () { slip.remove(); if (status) status.textContent = ''; }, reduce ? 1600 : 1900);
+      if (ok && lbl) { btn.classList.add('is-copied'); lbl.textContent = 'Copied'; }
+      window.clearTimeout(btn._copyT);
+      btn._copyT = window.setTimeout(function () {
+        slip.remove(); if (status) status.textContent = '';
+        if (lbl) { btn.classList.remove('is-copied'); lbl.textContent = 'Copy'; }
+      }, reduce ? 1600 : 1900);
     }
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
