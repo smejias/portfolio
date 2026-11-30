@@ -538,6 +538,7 @@
         if (owner.parentElement && owner.parentElement.classList.contains('cta-row')) continue;  /* sits beside buttons */
         if (owner.matches('.side-block h2, .sec-head h2, .sec-head .hand')) continue;  /* small caps label: the 28px nudge would push it into the chips below */
         if (owner.closest('figcaption')) continue;  /* captions keep a fixed distance from their image, not from the rule */
+        if (owner.closest('.hero-copy, .ct-hero-copy')) continue;  /* hero text is aligned to the photo beside it instead */
         owners.push({ el: owner, node: tn });
       }
     });

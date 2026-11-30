@@ -1708,3 +1708,145 @@ h1 .scribble::after {
   .email-box--paper .eb-mail { display: none; }
   .email-box--paper .addr { font-size: 0.82rem; }
 }
+
+/* ---------- Home hero: text column matches the photo (Nov 2026) ----------
+   On desktop the name is set larger so it breaks over two lines; the label lines up
+   with the top of the photo and the buttons with its bottom. Any spare height goes
+   above the availability pill, never between the name and the intro. */
+@media (min-width: 900px) {
+  .hero-grid { align-items: stretch; }
+  .hero-copy { gap: var(--u); }
+  .hero-copy > * { margin: 0 !important; }
+  .hero-copy > .label { line-height: 14px; margin-top: -1px !important; }
+  .hero-copy h1 { font-size: clamp(4.6rem, 2rem + 4.6vw, 6rem); line-height: 0.98; letter-spacing: -0.02em; margin-top: -7px !important; }
+  .hero-copy > .avail { margin-top: auto !important; }
+  .hero-copy > .cta-row .btn { margin-block: 0; }
+  .hero-photo { align-items: stretch; }
+}
+
+/* ---------- Contact page, rebuilt (Nov 2026) ----------
+   Hero like the home page: text on the left lined up with a photo on the right, with
+   the email as the main action. Below it, the other ways in: the blue call card on the
+   left, LinkedIn and CV cards stacked on the right, and the practical facts last. */
+.ct-hero { padding-top: calc(var(--u) * 2); }
+.ct-hero-grid { display: grid; gap: var(--u) 64px; grid-template-columns: minmax(0, 1fr); }
+.ct-hero-copy { display: flex; flex-direction: column; align-items: flex-start; gap: var(--u); }
+.ct-hero-copy > * { margin: 0; }
+.ct-hero-copy .eyebrow { margin-bottom: -21px; }
+.ct-hero-copy h1 { font-size: clamp(3rem, 1.6rem + 5vw, 5.6rem); line-height: 1; letter-spacing: -0.02em; margin-bottom: 14px; }  /* room for the underline */
+
+/* The email, big: label + address on the left, Copy on the right; the whole strip copies. */
+.mail-strip {
+  width: 100%; max-width: 560px; height: auto; min-height: 76px; padding: 12px 12px 12px 22px; gap: 16px;
+  justify-content: space-between; flex-wrap: nowrap; cursor: pointer; text-align: left;
+  font: inherit; color: var(--ink); background: var(--card);
+  border: 2px solid var(--ink); border-radius: var(--r); box-shadow: 5px 5px 0 var(--ink);
+  transition: translate 0.15s ease, box-shadow 0.15s ease;
+}
+.mail-strip .ms-text { display: grid; gap: 2px; min-width: 0; }
+.mail-strip .ms-label { font: 500 0.72rem/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink-3); }
+.mail-strip .addr { font: 400 clamp(1.15rem, 0.9rem + 1vw, 1.6rem)/1.2 var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: underline 2px transparent; text-underline-offset: 5px; }
+.mail-strip .copy-pill { height: 40px; padding: 0 16px; font-size: 0.9rem; background: var(--action); color: var(--on-action); }
+.mail-strip:hover { translate: -2px -2px; box-shadow: 7px 7px 0 var(--ink); }
+.mail-strip:hover .addr { text-decoration-color: var(--action); }
+.mail-strip:focus-visible { outline: 2px solid var(--action); outline-offset: 4px; }
+.mail-strip.is-copied .copy-pill { background: #1D8A4B; }
+.mail-strip .copy-pill .i-check { color: currentColor; }
+
+/* Photo: taped snapshot over an orange sun, like the blue cards. */
+.ct-photo { position: relative; margin: 0; justify-self: center; width: min(100%, 360px); isolation: isolate; }
+.ct-photo::before {
+  content: ""; position: absolute; z-index: -1; width: 58%; aspect-ratio: 1; right: -4%; top: -6%; border-radius: 50%;
+  background: var(--band-action); border: 2px solid var(--ink);
+}
+.ct-photo img {
+  display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover;
+  padding: 12px 12px 44px; background: var(--card); border: 2px solid var(--ink); border-radius: 4px;
+  box-shadow: 6px 6px 0 var(--ink); rotate: 2.5deg;
+}
+.ct-photo::after {
+  content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 26px; translate: -50% 0; rotate: -4deg;
+  background: color-mix(in srgb, #FFE98A 85%, transparent); border: 1px solid rgba(22, 33, 62, 0.25);
+}
+
+/* Channels */
+.ct-channels { display: grid; gap: var(--u); grid-template-columns: minmax(0, 1fr); padding-block: calc(var(--u) * 2) var(--u); }
+.band.ct-call { display: flex; flex-direction: column; align-items: flex-start; gap: 21px; padding: 42px 35px 35px; }
+.band.ct-call h2 { font-size: clamp(2.25rem, 1.5rem + 2vw, 3.4rem); line-height: 1.02; letter-spacing: -0.015em; color: var(--on-accent); }
+.band.ct-call p { max-width: 36ch; opacity: 0.92; }
+.band.ct-call .btn { margin: 7px 0 0; height: 48px; background: var(--on-accent); color: var(--ink); border-color: var(--on-accent); }
+.band.ct-call .btn:hover { filter: brightness(0.93); }
+
+.ct-card {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; min-height: 140px;
+  padding: 24px 28px; color: var(--ink); text-decoration: none; background: var(--card);
+  border: 2px solid var(--ink); border-radius: var(--r); box-shadow: var(--shadow);
+  transition: translate 0.15s ease, box-shadow 0.15s ease;
+}
+.ct-card .ct-title { font: 400 clamp(1.6rem, 1.2rem + 1vw, 2rem)/1.1 var(--f-display); }
+.ct-card .ct-sub { font: 500 0.8rem/1.4 var(--f-mono); color: var(--action); overflow-wrap: anywhere; }
+.ct-card .ct-icon {
+  position: absolute; top: 20px; right: 20px; display: grid; place-items: center; width: 40px; height: 40px;
+  border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); transition: background 0.15s ease, color 0.15s ease, rotate 0.2s ease;
+}
+.ct-card .ct-icon svg { width: 18px; height: 18px; }
+.ct-card:hover { translate: -2px -2px; box-shadow: 5px 5px 0 var(--ink); text-decoration: none; }
+.ct-card:hover .ct-icon { background: var(--action); color: var(--on-action); border-color: var(--action); }
+.ct-card:focus-visible { outline: 2px solid var(--action); outline-offset: 4px; }
+
+.ct-facts { display: grid; gap: var(--u); grid-template-columns: minmax(0, 1fr); margin: 0; padding-top: var(--u); background: var(--dash) top / 100% 1px no-repeat; }
+.ct-facts dt { font: 500 0.72rem/var(--u) var(--f-mono); text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink-3); }
+.ct-facts dd { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { .mail-strip, .ct-card, .ct-card .ct-icon { transition: none; } }
+
+@media (min-width: 640px) {
+  .ct-facts { grid-template-columns: 1fr 1fr; column-gap: 56px; }
+}
+@media (min-width: 900px) {
+  .ct-hero-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: stretch; }
+  .ct-hero-copy > .avail { margin-top: auto; }
+  /* The snapshot takes the full height of the text column, so top and bottom line up. */
+  .ct-photo { justify-self: end; align-self: stretch; display: flex; width: min(100%, 400px); margin: 0 8px 0 0; }
+  .ct-photo img { height: 100%; aspect-ratio: auto; object-position: 30% 40%; rotate: 1.5deg; }
+  .ct-channels { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 28px; padding-top: calc(var(--u) * 2); }
+  .band.ct-call { grid-row: span 2; justify-content: flex-end; }
+  .ct-facts { grid-column: 1 / -1; }
+}
+
+/* Phones: the snapshot sits top-right and the title wraps beside it. */
+@media (max-width: 899px) {
+  .ct-hero { padding-top: 14px; }
+  .ct-hero-grid { position: relative; display: block; }
+  .ct-hero-copy { display: flow-root; }
+  .ct-hero-copy > * + * { margin-top: 21px; }
+  .ct-hero-copy .eyebrow { margin-bottom: 0; }
+  .ct-hero-copy::before { content: ""; float: right; width: 132px; height: 150px; margin-left: 12px; }
+  .ct-photo { position: absolute; top: 4px; right: 6px; width: 126px; }
+  .ct-photo::before { right: -2%; }
+  /* Cards turn into compact rows: title and link on the left, icon on the right. */
+  .ct-card { min-height: 0; padding: 20px 76px 20px 22px; justify-content: center; }
+  .ct-card .ct-icon { top: 50%; translate: 0 -50%; right: 20px; }
+  .ct-photo img { padding: 6px 6px 22px; box-shadow: 4px 4px 0 var(--ink); }
+  .ct-photo::after { width: 56px; height: 18px; top: -8px; }
+  .ct-hero-copy .mail-strip { margin-top: 28px; }
+  .ct-hero-copy .avail { margin-top: 21px; }
+}
+@media (max-width: 420px) {
+  .ct-hero-copy::before { width: 108px; height: 124px; }
+  .ct-photo { width: 108px; }
+  .mail-strip { padding: 10px 10px 10px 16px; min-height: 68px; }
+  .mail-strip .addr { font-size: 1.02rem; }
+  .mail-strip .copy-pill { height: 36px; padding: 0 12px; }
+}
+
+/* ---------- Alignment pass (Nov 2026) ---------- */
+/* Project pages: the "Project file" tab starts level with the first block of the main
+   column. The hidden sticky head no longer adds its padding and a grid gap above it. */
+@media (min-width: 960px) {
+  .p-side:not(.is-stuck) .pf-head { padding-block: 0; margin-bottom: calc(var(--u) * -1); }
+}
+/* Page titles: tighter line box so the gap under a one-line title matches the rest. */
+.page-head .wrap > h1, .notfound h1 { line-height: 1.1; }
+/* 404 starts at the same height as every other page. */
+@media (min-width: 721px) { .notfound { padding-block: calc(var(--u) * 2) calc(var(--u) * 3); } }
