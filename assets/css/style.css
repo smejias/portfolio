@@ -1986,3 +1986,11 @@ h1 .scribble::after {
   .btn, .p-next a b, .pcard, .ct-card, .vid, .mail-strip, .loop-toggle, .lb-nav, .lb-close, .mr .choices button, .arr, .vid .play, .ct-card .ct-icon { transition: none; }
   .btn:hover, .p-next a:hover b, .pcard:hover, .ct-card:hover, .vid:hover, .mail-strip:hover, .mr .choices button:hover, :is(a, button):hover .arr, .vid:hover .play, .ct-card:hover .ct-icon { translate: none; scale: none; rotate: none; }
 }
+
+/* ---------- Booking button: one at a time ---------- */
+/* Header button is desktop-only; the floating one is mobile-only (placed last so .btn display can't win). */
+@media (max-width: 720px) { .btn.nav-book { display: none; } }
+@media (min-width: 721px) { a.book { display: none; } }
+/* Floating button steps aside while a page-level "Book a meeting" is on screen. */
+a.book { transition: opacity 0.2s ease, translate 0.2s ease, filter 0.15s ease, box-shadow 0.15s ease; }
+a.book.is-away { opacity: 0; translate: 0 24px; pointer-events: none; visibility: hidden; transition: opacity 0.2s ease, translate 0.2s ease, visibility 0s 0.2s; }
