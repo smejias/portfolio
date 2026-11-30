@@ -638,6 +638,20 @@
     if (still) $$('iframe[data-yt]', scope).forEach(function (f) { f.src = f.src.replace('autoplay=1', 'autoplay=0'); });
   }
 
+  /* The floating "Book a meeting" button steps aside while another booking link is in view. */
+  function initBookFloat() {
+    var fab = doc.querySelector('a.book');
+    if (!fab || !('IntersectionObserver' in window)) return;
+    var targets = $$('.band a[href*="calendar.app.google"], a.ct-call');
+    if (!targets.length) return;
+    var visible = new Set();
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) visible.add(e.target); else visible.delete(e.target); });
+      fab.classList.toggle('is-away', visible.size > 0);
+    }, { threshold: 0.1 });
+    targets.forEach(function (t) { io.observe(t); });
+  }
+
   function init(scope) {
     scope = scope || doc;
     initLoopVideos(scope);
@@ -650,6 +664,7 @@
     initStamps(scope);
     initProjectStick(scope);
     initToc(scope);
+    initBookFloat();
     scheduleRhythm();
   }
 
