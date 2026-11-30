@@ -1994,3 +1994,137 @@ h1 .scribble::after {
 /* Floating button steps aside while a page-level "Book a meeting" is on screen. */
 a.book { transition: opacity 0.2s ease, translate 0.2s ease, filter 0.15s ease, box-shadow 0.15s ease; }
 a.book.is-away { opacity: 0; translate: 0 24px; pointer-events: none; visibility: hidden; transition: opacity 0.2s ease, translate 0.2s ease, visibility 0s 0.2s; }
+
+/* ---------- Mission (goal tracker) ---------- */
+.quest {
+  position: fixed; z-index: 55; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: flex-start; gap: 14px; pointer-events: none;
+}
+.quest > * { pointer-events: auto; }
+.quest-pill.btn { margin: 0; height: 44px; padding: 0 16px 0 14px; gap: 10px; }
+.quest-pips { display: inline-flex; gap: 4px; }
+.quest-pips i { width: 9px; height: 9px; border: 2px solid var(--ink); border-radius: 50%; background: transparent; transition: background-color 0.25s ease; }
+.quest-pips i.on { background: var(--accent); }
+.quest-count { font: 700 15px/1 var(--f-body); margin-left: 2px; opacity: 0.7; }
+.quest-pill.ping { position: relative; }
+.quest-pill.ping::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; border: 2px solid var(--accent); pointer-events: none; animation: quest-ping 1.4s ease-out 1.2s 2 both; }
+@keyframes quest-ping { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.18, 1.5); opacity: 0; } }
+
+.quest-panel {
+  position: relative; width: min(320px, calc(100vw - 28px)); padding: 24px 20px 16px;
+  background: var(--card); border: var(--ui-bw) solid var(--ink); border-radius: var(--r-lg);
+  box-shadow: 0 12px 32px rgba(22, 33, 62, 0.16), 0 2px 0 rgba(22, 33, 62, 0.08);
+  transform-origin: 0 100%; animation: quest-in 0.24s var(--ease-pop);
+}
+.quest-panel[hidden] { display: none; }
+@keyframes quest-in { from { opacity: 0; transform: translateY(calc(10px * var(--qdir, 1))) scale(0.97); } to { opacity: 1; transform: none; } }
+.quest-tape { position: absolute; top: -11px; left: 22px; width: 64px; height: 20px; transform: rotate(-3deg); background: rgba(255, 214, 102, 0.85); border: 1px solid rgba(22, 33, 62, 0.14); }
+.quest-kicker { margin: 0; font: 500 11px/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 62%, transparent); }
+.quest-title { margin: 8px 0 12px; font: 400 22px/1.15 var(--f-display); color: var(--ink); }
+.quest-list { list-style: none; margin: 0; padding: 0; }
+.quest-list li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-top: 1px dashed rgba(22, 33, 62, 0.28); }
+.quest-box {
+  flex: none; width: 24px; height: 24px; margin-top: 1px; display: grid; place-items: center;
+  border: var(--ui-bw) solid var(--ink); border-radius: 6px; background: var(--card); color: var(--on-accent);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.quest-box svg { width: 15px; height: 15px; opacity: 0; }
+.quest-list li.is-next .quest-box { box-shadow: 0 0 0 4px var(--action-soft); border-color: var(--action); }
+.quest-list li.is-done .quest-box { background: var(--accent); }
+.quest-list li.is-done .quest-box svg { opacity: 1; }
+.quest-box.just svg { animation: quest-stamp 0.5s var(--ease-pop) both; }
+@keyframes quest-stamp { 0% { scale: 1.9; rotate: -16deg; opacity: 0; } 55% { scale: 0.9; rotate: 4deg; opacity: 1; } 100% { scale: 1; rotate: 0deg; opacity: 1; } }
+.quest-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.quest-txt b { font: 700 15px/1.25 var(--f-body); color: var(--ink); }
+.quest-txt small { font: 400 13px/1.35 var(--f-body); color: color-mix(in srgb, var(--ink) 66%, transparent); }
+.quest-list li.is-done .quest-txt b { color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.quest-thanks { margin: 4px 0 0; padding-top: 12px; border-top: 1px dashed rgba(22, 33, 62, 0.28); font: 600 14px/1.3 var(--f-body); color: var(--ink); }
+.quest-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed rgba(22, 33, 62, 0.28); font: 400 12px/1.4 var(--f-body); color: color-mix(in srgb, var(--ink) 60%, transparent); }
+.quest-hide { padding: 0; margin-left: 4px; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.quest-hide:hover { color: var(--ink); }
+
+.quest-toast {
+  position: absolute; left: 0; bottom: 58px; width: min(320px, calc(100vw - 28px)); pointer-events: none; transform-origin: 0 100%;
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  background: var(--accent); color: var(--on-accent); border: var(--ui-bw) solid var(--ink); border-radius: var(--r-lg);
+  box-shadow: 0 16px 36px rgba(22, 33, 62, 0.3);
+  opacity: 0; translate: 0 calc(14px * var(--qdir, 1)); transition: opacity 0.25s ease, translate 0.3s ease;
+}
+.quest-toast:empty { display: none; }
+.quest-toast.is-on { opacity: 1; translate: 0 0; animation: quest-toast-in 0.65s var(--ease-pop) both; }
+@keyframes quest-toast-in {
+  0% { opacity: 0; transform: translateY(calc(28px * var(--qdir, 1))) scale(0.88) rotate(-2deg); }
+  55% { opacity: 1; transform: translateY(calc(-5px * var(--qdir, 1))) scale(1.04) rotate(0.6deg); }
+  100% { opacity: 1; transform: none; }
+}
+.qt-icon { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: #FFD666; color: var(--ink); border: var(--ui-bw) solid var(--ink); border-radius: 10px; }
+.qt-icon svg { width: 22px; height: 22px; animation: quest-stamp 0.55s var(--ease-pop) 0.22s both; }
+.qt-icon::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #FFD666; pointer-events: none; animation: quest-ring 0.85s ease-out 0.4s both; }
+@keyframes quest-ring { 0% { transform: scale(1); opacity: 0.9; } 100% { transform: scale(2); opacity: 0; } }
+.qt-body { min-width: 0; flex: 1; }
+.qt-kicker { display: block; font: 500 11px/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85; }
+.qt-title { display: block; margin-top: 6px; font: 400 21px/1.15 var(--f-display); }
+.qt-bar { display: flex; gap: 4px; margin-top: 11px; }
+.qt-bar i { position: relative; flex: 1; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, 0.28); }
+.qt-bar i.on::after { content: ""; position: absolute; inset: 0; background: #FFD666; transform-origin: 0 50%; }
+.qt-bar i.now::after { animation: quest-fill 0.55s ease-out 0.35s both; }
+@keyframes quest-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* The button reacts too: it bumps, turns blue for a moment, and the new dot pops. */
+.quest-pill.bump { animation: quest-bump 0.75s var(--ease-pop); }
+@keyframes quest-bump {
+  0% { transform: none; } 18% { transform: scale(1.14) rotate(-3deg); } 42% { transform: scale(0.97) rotate(2deg); }
+  68% { transform: scale(1.04) rotate(-1deg); } 100% { transform: none; }
+}
+.quest-pill.is-hot, .quest.is-complete .quest-pill { background: var(--accent); color: var(--on-accent); }
+.quest-pill.is-hot:hover, .quest.is-complete .quest-pill:hover { background: color-mix(in srgb, var(--accent) 88%, #fff); }
+.quest-pill.is-hot .quest-pips i, .quest.is-complete .quest-pips i { border-color: var(--on-accent); }
+.quest-pill.is-hot .quest-pips i.on, .quest.is-complete .quest-pips i { background: #FFD666; border-color: #FFD666; }
+.quest-pips i.fresh { animation: quest-pip 0.65s var(--ease-pop) 0.15s both; }
+@keyframes quest-pip { 0% { transform: scale(0.2); } 55% { transform: scale(2); } 100% { transform: scale(1); } }
+
+.quest-stamp {
+  display: none; position: absolute; top: 20px; right: 16px; padding: 5px 9px; rotate: -8deg;
+  font: 700 12px/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ok);
+  border: 2px solid var(--ok); border-radius: 4px; opacity: 0.9;
+}
+.quest.is-complete .quest-stamp { display: block; animation: quest-stamp-big 0.55s var(--ease-pop) both; }
+@keyframes quest-stamp-big { 0% { scale: 2.4; rotate: -22deg; opacity: 0; } 60% { scale: 0.92; opacity: 1; } 100% { scale: 1; rotate: -8deg; opacity: 0.9; } }
+
+.quest-confetti { position: fixed; z-index: 70; width: 0; height: 0; pointer-events: none; }
+.quest-confetti i { position: absolute; left: 0; top: 0; border-radius: 1px; will-change: transform, opacity; }
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-panel, .quest-box.just svg, .quest-pill.ping::after, .quest-toast.is-on, .qt-icon svg, .qt-icon::after, .qt-bar i.now::after,
+  .quest-pill.bump, .quest-pips i.fresh, .quest.is-complete .quest-stamp { animation: none; }
+  .quest-toast { transition: opacity 0.2s ease; translate: 0 0; }
+}
+@media print { .quest { display: none; } }
+
+/* ---------- Page heads: steady spacing ---------- */
+.page-head .wrap > .back.btn { margin-bottom: 14px; }
+.hero-card > .back.btn + h1 { margin-top: 12px; }
+.hero-card > .back.btn + .label { margin: 14px 0 6px; }
+.hero-card > .label + h1 { margin-top: 0; }
+
+/* Mission: tidy the finished state */
+.quest.is-complete .quest-pips { display: none; }
+.quest.is-complete .quest-word::before { content: "✓"; margin-right: 8px; color: #FFD666; }
+.quest-stamp { top: 6px; right: 14px; padding: 4px 8px; font-size: 11px; }
+
+/* ---------- Mission on wide screens: floats top-left, in the margin beside the content ---------- */
+@media (min-width: 1440px) {
+  .quest {
+    --qdir: -1; --qw: 158px;
+    top: 92px; bottom: auto; flex-direction: column-reverse; gap: 14px;
+    left: max(14px, calc(50% - var(--maxw) / 2 + var(--gutter) - 20px - var(--qw)));
+  }
+  .quest-pill.btn { width: var(--qw); padding-inline: 0; }
+  .quest-toast { top: 58px; bottom: auto; transform-origin: 0 0; }
+  .quest-panel { transform-origin: 0 0; }
+}
+/* Wide enough for the margin to hold the panel and the notice: they open toward the left edge, clear of the content. */
+@media (min-width: 1760px) {
+  .quest-panel { margin-left: calc(var(--qw) - 320px); transform-origin: 100% 0; }
+  .quest-toast { left: auto; right: 0; transform-origin: 100% 0; }
+}
