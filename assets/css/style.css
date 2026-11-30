@@ -1591,9 +1591,8 @@ main { counter-reset: sec; }
 
 @media (min-width: 900px) {
   .band { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: end; column-gap: 84px; padding: 70px 56px 56px; }
-  .band-actions { position: relative; }
-  .band-actions::before {
-    content: ""; position: absolute; left: -82px; top: -58px; width: 74px; height: 64px; pointer-events: none;
+  .band-actions .email-box--stamp::before {
+    content: ""; position: absolute; left: -86px; top: -50px; width: 74px; height: 64px; pointer-events: none;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 64' fill='none' stroke='%23F9F8F3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8c14-4 30-1 40 9s14 24 18 38'/%3E%3Cpath d='M52 47l10 9 5-13'/%3E%3C/svg%3E") no-repeat center / contain;
     opacity: 0.85;
   }
@@ -1611,4 +1610,25 @@ main { counter-reset: sec; }
   .email-box--stamp .eb-mail { display: none; }
   .band-actions .cta-row { flex-direction: column; }
   .band-actions .cta-row .btn { width: 100%; flex: none; }
+}
+
+/* A snapshot of me at the desk, taped onto the band like a photo on a corkboard. */
+.band-photo {
+  position: relative; width: 190px; margin: 0; padding: 8px 8px 26px; justify-self: end;
+  background: var(--card); border: 2px solid var(--ink); border-radius: 4px;
+  box-shadow: 5px 5px 0 var(--ink); rotate: 4deg; transition: rotate 0.25s ease, translate 0.25s ease;
+}
+.band-photo img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 1.5px solid var(--ink); }
+.band-photo::before {
+  content: ""; position: absolute; top: -12px; left: 50%; width: 70px; height: 22px; translate: -50% 0; rotate: -6deg;
+  background: color-mix(in srgb, #FFE98A 85%, transparent); border: 1px solid rgba(22, 33, 62, 0.25);
+}
+.band-photo:hover { rotate: 1deg; translate: 0 -4px; }
+@media (prefers-reduced-motion: reduce) { .band-photo { transition: none; } }
+@media (min-width: 900px) {
+  .band { align-items: center; }
+  .band-actions .band-photo { margin: -28px 6px 7px 0; }
+}
+@media (max-width: 899px) {
+  .band-photo { width: 150px; justify-self: start; rotate: -3deg; margin-left: 4px; }
 }
