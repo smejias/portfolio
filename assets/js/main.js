@@ -603,9 +603,29 @@
   /* ---------- Public init (also used by the single-file preview) ---------- */
   /* Looping clips that stand in for GIFs: they stay still for people who ask for less motion. */
   function initLoopVideos(scope) {
-    if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    $$('video[data-loop]', scope).forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
-    $$('iframe[data-yt]', scope).forEach(function (f) { f.src = f.src.replace('autoplay=1', 'autoplay=0'); });
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $$('video[data-loop]', scope).forEach(function (v) {
+      if (still) { v.removeAttribute('autoplay'); v.pause(); }
+      /* Endless loops need a way to stop them: a small pause/play toggle in the corner. */
+      var frame = v.closest('.shot-frame');
+      if (!frame || frame.querySelector('.loop-toggle')) return;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'loop-toggle';
+      function sync() {
+        var paused = v.paused;
+        btn.textContent = paused ? 'Play' : 'Pause';
+        btn.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' animation');
+      }
+      btn.addEventListener('click', function () {
+        if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
+      });
+      v.addEventListener('play', sync);
+      v.addEventListener('pause', sync);
+      sync();
+      frame.appendChild(btn);
+    });
+    if (still) $$('iframe[data-yt]', scope).forEach(function (f) { f.src = f.src.replace('autoplay=1', 'autoplay=0'); });
   }
 
   function init(scope) {

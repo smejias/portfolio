@@ -406,6 +406,14 @@ mark {
 .shot--video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--ink); }
 .shot--video video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: var(--ink); }
 .shot--loop video { image-rendering: pixelated; pointer-events: none; background: var(--paper-2); }
+.loop-toggle {
+  position: absolute; right: 10px; bottom: 10px; z-index: 2;
+  padding: 4px 12px; border: 1.5px solid var(--ink); border-radius: 999px;
+  background: var(--card); color: var(--ink); font: 500 0.75rem/1.4 var(--f-mono); letter-spacing: 0.04em;
+  cursor: pointer; touch-action: manipulation; transition: background-color 0.15s ease, color 0.15s ease;
+}
+.loop-toggle:hover { background: var(--ink); color: var(--card); }
+.loop-toggle:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
 .shot--small { max-width: min(100%, 440px); }
 .shot--narrow { max-width: min(100%, 340px); }
 .shot--banner { width: 100%; }
@@ -432,7 +440,9 @@ mark {
 dialog.lightbox {
   border: 1.5px solid var(--ink); padding: 10px; background: var(--card); color: var(--ink);
   max-width: min(96vw, 1200px); max-height: 94vh; border-radius: 6px; overflow: visible;
+  overscroll-behavior: contain;
 }
+.lb-stage.tall { overscroll-behavior: contain; }
 dialog.lightbox:focus { outline: none; }
 dialog.lightbox::backdrop { background: rgba(10, 14, 20, 0.78); }
 .lb-stage { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
