@@ -1501,5 +1501,25 @@ main { counter-reset: sec; }
 /* Booking: on desktop it lives in the header, next to the CV (the header stays on screen
    while scrolling). On phones the header has no room, so it floats bottom-right instead. */
 .nav-book svg { width: 16px; height: 16px; flex: none; }
+/* Idle nudge: every few seconds the calendar gives a short shake and a ring pulses out
+   of the button. Stops on hover/focus and for reduced motion. */
+.nav-book { position: relative; }
+.nav-book svg { transform-origin: 50% 20%; animation: nav-book-shake 4.8s ease-in-out 1.5s infinite; }
+.nav-book::after {
+  content: ""; position: absolute; inset: -2px; border-radius: inherit; pointer-events: none;
+  border: 2px solid var(--action); opacity: 0;
+  animation: nav-book-ring 4.8s ease-out 1.5s infinite;
+}
+.nav-book:is(:hover, :focus-visible) svg, .nav-book:is(:hover, :focus-visible)::after { animation: none; }
+@keyframes nav-book-shake {
+  0%, 70%, 100% { rotate: 0deg; }
+  74% { rotate: -14deg; } 78% { rotate: 12deg; } 82% { rotate: -9deg; } 86% { rotate: 6deg; } 90% { rotate: 0deg; }
+}
+@keyframes nav-book-ring {
+  0%, 72% { transform: scale(1); opacity: 0; }
+  76% { opacity: 0.6; }
+  100% { transform: scale(1.12, 1.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .nav-book svg, .nav-book::after { animation: none; } }
 @media (min-width: 721px) { .book { display: none; } }
 @media (max-width: 720px) { .nav-book { display: none; } }
