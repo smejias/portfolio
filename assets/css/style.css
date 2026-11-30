@@ -1545,8 +1545,7 @@ main { counter-reset: sec; }
 .band-text p:not(.label) { max-width: 46ch; opacity: 0.92; text-wrap: pretty; }
 .band-actions .email-box { width: 100%; height: 48px; justify-content: space-between; flex-wrap: nowrap; padding: 0 7px 0 16px; }
 
-/* Email as an envelope: the whole box copies, dashed edge like a mailing label,
-   and a little stamp stuck on the corner. */
+/* Email as a mailing label: the whole box copies, with a dashed edge. */
 .cta-band .band .email-box--stamp {
   position: relative; gap: 10px; cursor: pointer; text-align: left;
   font: inherit; color: var(--on-accent); background: transparent;
@@ -1570,18 +1569,7 @@ main { counter-reset: sec; }
 .email-box--stamp.is-copied .copy-pill { animation: pill-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes pill-pop { 0% { scale: 0.85; } 100% { scale: 1; } }
 
-.email-box--stamp::after {
-  content: ""; position: absolute; top: -21px; right: -9px; width: 30px; height: 36px; pointer-events: none;
-  padding: 3px; rotate: 9deg; filter: drop-shadow(1px 2px 0 rgba(20, 24, 60, 0.35));
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28' fill='none' stroke='%232A44C4' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M3 13.5L20.5 6l-5 17-4.2-7.3z'/%3E%3Cpath d='M11.3 15.7L20.5 6'/%3E%3C/svg%3E") center / 78% no-repeat content-box,
-    linear-gradient(#F9F8F3, #F9F8F3) content-box,
-    radial-gradient(circle, transparent 1.3px, #F9F8F3 1.5px) -2.5px -2.5px / 5px 5px padding-box;
-  outline: 1px solid rgba(42, 68, 196, 0.25); outline-offset: -6px;
-  transition: rotate 0.2s ease;
-}
-.email-box--stamp:hover::after { rotate: 3deg; }
-@media (prefers-reduced-motion: reduce) { .email-box--stamp.is-copied .copy-pill { animation: none; } .email-box--stamp::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .email-box--stamp.is-copied .copy-pill { animation: none; } }
 .band-actions .cta-row { width: 100%; gap: 14px; }
 .band-actions .cta-row .btn { flex: 1 1 0; height: 48px; }
 
