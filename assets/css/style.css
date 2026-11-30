@@ -2017,7 +2017,7 @@ a.book.is-away { opacity: 0; translate: 0 24px; pointer-events: none; visibility
   transform-origin: 0 100%; animation: quest-in 0.24s var(--ease-pop);
 }
 .quest-panel[hidden] { display: none; }
-@keyframes quest-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes quest-in { from { opacity: 0; transform: translateY(calc(10px * var(--qdir, 1))) scale(0.97); } to { opacity: 1; transform: none; } }
 .quest-tape { position: absolute; top: -11px; left: 22px; width: 64px; height: 20px; transform: rotate(-3deg); background: rgba(255, 214, 102, 0.85); border: 1px solid rgba(22, 33, 62, 0.14); }
 .quest-kicker { margin: 0; font: 500 11px/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 62%, transparent); }
 .quest-title { margin: 8px 0 12px; font: 400 22px/1.15 var(--f-display); color: var(--ink); }
@@ -2048,13 +2048,13 @@ a.book.is-away { opacity: 0; translate: 0 24px; pointer-events: none; visibility
   display: flex; align-items: center; gap: 14px; padding: 14px 16px;
   background: var(--accent); color: var(--on-accent); border: var(--ui-bw) solid var(--ink); border-radius: var(--r-lg);
   box-shadow: 0 16px 36px rgba(22, 33, 62, 0.3);
-  opacity: 0; translate: 0 14px; transition: opacity 0.25s ease, translate 0.3s ease;
+  opacity: 0; translate: 0 calc(14px * var(--qdir, 1)); transition: opacity 0.25s ease, translate 0.3s ease;
 }
 .quest-toast:empty { display: none; }
 .quest-toast.is-on { opacity: 1; translate: 0 0; animation: quest-toast-in 0.65s var(--ease-pop) both; }
 @keyframes quest-toast-in {
-  0% { opacity: 0; transform: translateY(28px) scale(0.88) rotate(-2deg); }
-  55% { opacity: 1; transform: translateY(-5px) scale(1.04) rotate(0.6deg); }
+  0% { opacity: 0; transform: translateY(calc(28px * var(--qdir, 1))) scale(0.88) rotate(-2deg); }
+  55% { opacity: 1; transform: translateY(calc(-5px * var(--qdir, 1))) scale(1.04) rotate(0.6deg); }
   100% { opacity: 1; transform: none; }
 }
 .qt-icon { position: relative; flex: none; display: grid; place-items: center; width: 40px; height: 40px; background: #FFD666; color: var(--ink); border: var(--ui-bw) solid var(--ink); border-radius: 10px; }
@@ -2111,3 +2111,20 @@ a.book.is-away { opacity: 0; translate: 0 24px; pointer-events: none; visibility
 .quest.is-complete .quest-pips { display: none; }
 .quest.is-complete .quest-word::before { content: "✓"; margin-right: 8px; color: #FFD666; }
 .quest-stamp { top: 6px; right: 14px; padding: 4px 8px; font-size: 11px; }
+
+/* ---------- Mission on wide screens: floats top-left, in the margin beside the content ---------- */
+@media (min-width: 1440px) {
+  .quest {
+    --qdir: -1; --qw: 158px;
+    top: 92px; bottom: auto; flex-direction: column-reverse; gap: 14px;
+    left: max(14px, calc(50% - var(--maxw) / 2 + var(--gutter) - 20px - var(--qw)));
+  }
+  .quest-pill.btn { width: var(--qw); padding-inline: 0; }
+  .quest-toast { top: 58px; bottom: auto; transform-origin: 0 0; }
+  .quest-panel { transform-origin: 0 0; }
+}
+/* Wide enough for the margin to hold the panel and the notice: they open toward the left edge, clear of the content. */
+@media (min-width: 1760px) {
+  .quest-panel { margin-left: calc(var(--qw) - 320px); transform-origin: 100% 0; }
+  .quest-toast { left: auto; right: 0; transform-origin: 100% 0; }
+}

@@ -752,7 +752,7 @@
   }
 
   /* A short burst of paper confetti. Skipped when the visitor prefers reduced motion. */
-  function missionBurst(x, y, count, wide) {
+  function missionBurst(x, y, count, wide, down) {
     if (reduce || !doc.body.animate) return;
     var layer = doc.createElement('div');
     layer.className = 'quest-confetti';
@@ -764,13 +764,13 @@
       var w = 6 + Math.random() * 7, h = Math.random() < 0.5 ? w : w * 2.2;
       piece.style.cssText = 'width:' + w + 'px;height:' + h + 'px;background:' + CONFETTI[i % CONFETTI.length];
       layer.appendChild(piece);
-      var ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * (wide ? 1.7 : 1.15);
+      var ang = (down ? Math.PI / 2 : -Math.PI / 2) + (Math.random() - 0.5) * Math.PI * (wide ? 1.7 : 1.15);
       var dist = (wide ? 90 : 60) + Math.random() * (wide ? 150 : 100);
       var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist, rot = (Math.random() - 0.5) * 720;
       piece.animate([
         { transform: 'translate(0,0) rotate(0deg) scale(0.4)', opacity: 1 },
         { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + rot * 0.6 + 'deg) scale(1)', opacity: 1, offset: 0.45 },
-        { transform: 'translate(' + dx * 1.15 + 'px,' + (dy + 70 + Math.random() * 50) + 'px) rotate(' + rot + 'deg) scale(0.9)', opacity: 0 }
+        { transform: 'translate(' + dx * 1.15 + 'px,' + (dy + (down ? -1 : 1) * (70 + Math.random() * 50)) + 'px) rotate(' + rot + 'deg) scale(0.9)', opacity: 0 }
       ], { duration: 850 + Math.random() * 550, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
     }
     window.setTimeout(function () { if (layer.parentNode) layer.parentNode.removeChild(layer); }, 1700);
@@ -811,7 +811,7 @@
     var anchor = icon || $('.quest-list li[data-q="' + id + '"] .quest-box', el) || pill;
     window.requestAnimationFrame(function () {
       var r = anchor.getBoundingClientRect();
-      missionBurst(r.left + r.width / 2, r.top + r.height / 2, all ? 64 : 24, all);
+      missionBurst(r.left + r.width / 2, r.top + r.height / 2, all ? 64 : 24, all, r.top < window.innerHeight / 2);
     });
   }
 
