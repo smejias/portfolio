@@ -1634,7 +1634,7 @@ main { counter-reset: sec; }
 @media (max-width: 899px) {
   .band-photo { position: absolute; top: 20px; right: 16px; width: 108px; padding: 5px 5px 16px; border-radius: 3px; box-shadow: 4px 4px 0 var(--ink); rotate: 6deg; z-index: 1; }
   .band-photo::before { width: 46px; height: 15px; top: -8px; }
-  .band-text { display: block; }
+  .band-text { display: flow-root; }
   .band-text::before { content: ""; float: right; width: 104px; height: 112px; margin-left: 10px; }
   .band .band-text > * + * { margin-top: 28px; }
   .band .band-text > .label + h2 { margin-top: 14px; }
@@ -1654,4 +1654,57 @@ main { counter-reset: sec; }
   .cta-band { margin-top: calc(var(--u) * 2); }
   .site-footer { margin-top: calc(var(--u) * 2); }
   .site-footer .wrap { padding-top: var(--u); row-gap: var(--u); padding-bottom: calc(var(--u) * 3); }
+}
+
+/* ---------- Contact page in the band's language (Nov 2026) ---------- */
+/* Orange hand-drawn underline for titles on paper. */
+h1 .scribble { position: relative; white-space: nowrap; isolation: isolate; }
+h1 .scribble::after {
+  content: ""; position: absolute; left: -4px; right: -6px; bottom: -0.16em; height: 0.28em; z-index: -1; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 20' preserveAspectRatio='none' fill='none' stroke='%23FF8A3D' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13c30-7 62-9 96-6s66 4 98-3'/%3E%3Cpath d='M18 17c40-5 92-6 150-3'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+}
+
+/* Email label on paper: ink dashes, orange Copy pill. */
+.email-box--paper {
+  width: min(100%, 420px); height: 52px; justify-content: space-between; flex-wrap: nowrap; padding: 0 8px 0 16px;
+  font: inherit; color: var(--ink); background: var(--card); cursor: pointer; text-align: left;
+  border: 2px dashed var(--ink); border-radius: 10px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.email-box--paper .eb-mail { color: var(--action); }
+.email-box--paper .copy-pill { background: var(--action); color: var(--on-action); }
+.email-box--paper .copy-pill .i-check { color: currentColor; }
+.email-box--paper:hover { background: #fff; border-color: var(--action); }
+.email-box--paper:hover .addr { text-decoration-color: currentColor; }
+.email-box--paper:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+.email-box--paper.is-copied .copy-pill { background: #1D8A4B; }
+.contact-list dd:has(.email-box--paper) { padding-top: 7px; }
+
+/* "Prefer a call?" as a stacked band: photo pinned top-right, title wraps beside it. */
+.contact-call { margin: 0; }
+.band.band--stack { display: block; justify-items: stretch; padding: 42px 35px 35px; }
+.band--stack .band-text { display: flow-root; }  /* contains the photo spacer float */
+.band--stack .band-text::before { content: ""; float: right; width: 128px; height: 132px; margin-left: 12px; }
+.band--stack .band-text > * + * { margin-top: 28px; }
+.band--stack .band-text h2 { font-size: clamp(2.25rem, 1.6rem + 1.8vw, 3rem); max-width: none; }
+.band--stack .band-text p { max-width: 34ch; }
+.band--stack .band-actions { margin-top: 28px; gap: 14px; justify-items: stretch; }
+.band--stack .band-actions .label { margin-top: 7px; color: inherit; opacity: 0.85; }
+.band--stack .band-actions .btn { margin-block: 0; }
+.band--stack .band-actions .cta-row .btn { flex: 1 1 auto; }
+.band--stack .band-photo { position: absolute; top: 24px; right: 20px; width: 132px; padding: 6px 6px 20px; margin: 0; rotate: 6deg; z-index: 1; }
+.band--stack .band-photo::before { width: 56px; height: 18px; top: -9px; }
+.band--stack .email-box--stamp::before { content: none; }
+@media (min-width: 900px) {
+  .contact-grid { align-items: start; }
+  .contact-call { position: sticky; top: calc(var(--header-h) + var(--u)); }
+  .contact-grid { padding-bottom: calc(var(--u) * 2); }
+}
+@media (max-width: 420px) {
+  .band.band--stack { padding: 35px 21px 28px; }
+  .band--stack .band-text::before { width: 100px; height: 104px; }
+  .band--stack .band-photo { width: 104px; padding: 5px 5px 16px; top: 18px; right: 14px; }
+  .email-box--paper { padding-left: 12px; }
+  .email-box--paper .eb-mail { display: none; }
+  .email-box--paper .addr { font-size: 0.82rem; }
 }
