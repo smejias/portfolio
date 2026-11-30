@@ -471,7 +471,7 @@
   }
 
   function snapBoxes(u) {
-    var els = $$(SNAP).filter(isRendered);
+    var els = $$(SNAP).filter(isRendered).filter(function (el) { return !el.closest('.band'); });  /* the band snaps as a whole; boxes inside keep their own height */
     els.forEach(function (el) { el.style.minHeight = ''; });
     els.map(function (el) { return { el: el, d: depthOf(el) }; })
       .sort(function (a, b) { return b.d - a.d; })
