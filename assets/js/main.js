@@ -28,13 +28,16 @@
     var text = btn.getAttribute('data-copy');
     var box = btn.closest('.email-box');
     var target = box && box.querySelector('.addr, a');
-    var status = box && box.querySelector('.copy-status');
-    if (box && !status) {
+    /* When the whole box is the button, the live status sits next to it, not inside its label. */
+    var holder = box && (box === btn ? box.parentNode : box);
+    var status = holder && holder.querySelector('.copy-status');
+    if (holder && !status) {
       status = doc.createElement('span');
       status.className = 'copy-status';
       status.setAttribute('role', 'status');
-      box.appendChild(status);
+      holder.appendChild(status);
     }
+    var lbl = btn.querySelector('.lbl');
 
     function done(ok) {
       var msg = ok ? 'Copied' : 'Press Ctrl+C';
@@ -45,7 +48,12 @@
       slip.setAttribute('aria-hidden', 'true');
       slip.textContent = msg;
       btn.appendChild(slip);
-      window.setTimeout(function () { slip.remove(); if (status) status.textContent = ''; }, reduce ? 1600 : 1900);
+      if (ok && lbl) { btn.classList.add('is-copied'); lbl.textContent = 'Copied'; }
+      window.clearTimeout(btn._copyT);
+      btn._copyT = window.setTimeout(function () {
+        slip.remove(); if (status) status.textContent = '';
+        if (lbl) { btn.classList.remove('is-copied'); lbl.textContent = 'Copy'; }
+      }, reduce ? 1600 : 1900);
     }
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -453,7 +461,7 @@
      Text inside boxes with a solid background hides the rules, so it is left alone. */
 
   var SNAP = '.site-header, .cutout, .case-text, .pcard, .case-shot, .tl, .band, .work, .teaser, .hero-card, .quote, .pull, .koster, .facts, .principles li, .stage-card, ' +
-             '.games li, .t-card, .avail, .contact-cta, .stats, .polaroid, .shot-frame, .vid, .cta-band, .email-box';
+             '.games li, .t-card, .avail, .contact-cta, .stats, .polaroid, .shot-frame, .vid, .cta-band, .email-box, .mr';
   var BASELINE_GAP = 2;   /* px between a baseline and the rule under it */
   var nudged = [];
 
@@ -471,7 +479,7 @@
   }
 
   function snapBoxes(u) {
-    var els = $$(SNAP).filter(isRendered);
+    var els = $$(SNAP).filter(isRendered).filter(function (el) { return !el.closest('.band'); });  /* the band snaps as a whole; boxes inside keep their own height */
     els.forEach(function (el) { el.style.minHeight = ''; });
     els.map(function (el) { return { el: el, d: depthOf(el) }; })
       .sort(function (a, b) { return b.d - a.d; })
@@ -529,6 +537,8 @@
         if (!isRendered(owner) || !onPaper(el) || isTilted(el)) continue;
         if (owner.parentElement && owner.parentElement.classList.contains('cta-row')) continue;  /* sits beside buttons */
         if (owner.matches('.side-block h2, .sec-head h2, .sec-head .hand')) continue;  /* small caps label: the 28px nudge would push it into the chips below */
+        if (owner.closest('figcaption')) continue;  /* captions keep a fixed distance from their image, not from the rule */
+        if (owner.closest('.hero-copy, .ct-hero-copy')) continue;  /* hero text is aligned to the photo beside it instead */
         owners.push({ el: owner, node: tn });
       }
     });
