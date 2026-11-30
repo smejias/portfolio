@@ -1485,3 +1485,20 @@ main { counter-reset: sec; }
 .polaroid { display: grid; }
 .polaroid > .shot { display: flex; flex-direction: column; }
 .polaroid .shot-frame { flex: 1; }
+
+/* ---------- Spacing pass (Nov 2026) ----------
+   Small text (12–13 px) gets a line-height that fits its size instead of a whole ruled line,
+   so it reads as one block when it wraps. Captions keep a fixed distance from their image. */
+.shot figcaption { margin-top: 10px; font-size: 0.78rem; line-height: 20px; text-wrap: pretty; }
+.tl-note { line-height: 20px; text-wrap: pretty; }
+.vid small { display: block; margin-top: 2px; line-height: 20px; }
+.vid b { line-height: 22px; }
+.rows li b { padding-top: 4px; line-height: 20px; }
+
+/* A card alone in its stage: the extra height from the ruled-line rounding splits top and bottom. */
+.stage > .stage-card { justify-content: center; }
+
+/* Booking button: bottom-right on every screen, so it never covers the top of a page. */
+.book { top: auto; bottom: 24px; right: 24px; }
+.site-footer .wrap { padding-bottom: calc(var(--u) * 4); }
+@media (max-width: 720px) { .book { bottom: 14px; right: 14px; } }

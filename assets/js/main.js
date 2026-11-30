@@ -453,7 +453,7 @@
      Text inside boxes with a solid background hides the rules, so it is left alone. */
 
   var SNAP = '.site-header, .cutout, .case-text, .pcard, .case-shot, .tl, .band, .work, .teaser, .hero-card, .quote, .pull, .koster, .facts, .principles li, .stage-card, ' +
-             '.games li, .t-card, .avail, .contact-cta, .stats, .polaroid, .shot-frame, .vid, .cta-band, .email-box';
+             '.games li, .t-card, .avail, .contact-cta, .stats, .polaroid, .shot-frame, .vid, .cta-band, .email-box, .mr';
   var BASELINE_GAP = 2;   /* px between a baseline and the rule under it */
   var nudged = [];
 
@@ -529,6 +529,7 @@
         if (!isRendered(owner) || !onPaper(el) || isTilted(el)) continue;
         if (owner.parentElement && owner.parentElement.classList.contains('cta-row')) continue;  /* sits beside buttons */
         if (owner.matches('.side-block h2, .sec-head h2, .sec-head .hand')) continue;  /* small caps label: the 28px nudge would push it into the chips below */
+        if (owner.closest('figcaption')) continue;  /* captions keep a fixed distance from their image, not from the rule */
         owners.push({ el: owner, node: tn });
       }
     });
