@@ -1850,3 +1850,139 @@ h1 .scribble::after {
 .page-head .wrap > h1, .notfound h1 { line-height: 1.1; }
 /* 404 starts at the same height as every other page. */
 @media (min-width: 721px) { .notfound { padding-block: calc(var(--u) * 2) calc(var(--u) * 3); } }
+
+/* =====================================================================
+   Design system v3 (Nov 2026)
+   One tactile language for everything you can press:
+   - 2px ink border, a hard ink shadow offset down-right.
+   - Hover: it lifts toward you (shadow grows). Press: it sinks flat.
+   - Arrows move in the direction they point.
+   Static surfaces (stats, quotes, facts, frames) keep the soft shadow and
+   never move, so a hard shadow always means "you can click this".
+   ===================================================================== */
+:root {
+  --ui-bw: 2px;
+  --sh-btn: 3px 3px 0 var(--ink);
+  --sh-btn-up: 5px 5px 0 var(--ink);
+  --sh-card: 4px 4px 0 var(--ink);
+  --sh-card-up: 7px 7px 0 var(--ink);
+  --ease-pop: cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+/* ---- Focus: one ring everywhere ---- */
+:where(a, button, [tabindex]):focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.band :focus-visible, .band:focus-visible { outline-color: var(--on-accent); }
+.ct-card--band:focus-visible { outline-color: var(--accent); }
+
+/* ---- Arrows ---- */
+.arr { display: inline-block; transition: translate 0.2s var(--ease-pop); }
+:is(a, button):hover .arr--r, .pcard:hover .more span { translate: 4px 0; }
+:is(a, button):hover .arr--l { translate: -4px 0; }
+:is(a, button):hover .arr--d { translate: 0 3px; }
+:is(a, button):hover .arr--ur { translate: 2px -2px; }
+
+/* ---- Buttons: two looks (primary, secondary), two sizes (default, small) ---- */
+.btn, .p-next a b {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; min-height: 0; margin-block: 6px; padding: 0 20px;
+  font: 700 16px/1 var(--f-body); white-space: nowrap; text-decoration: none; cursor: pointer;
+  color: var(--ink); background: var(--card);
+  border: var(--ui-bw) solid var(--ink); border-radius: var(--r);
+  box-shadow: var(--sh-btn); filter: none; transform: none;
+  transition: translate 0.15s var(--ease-pop), box-shadow 0.15s var(--ease-pop), background-color 0.15s ease;
+}
+.btn:hover, .p-next a:hover b { translate: -2px -2px; box-shadow: var(--sh-btn-up); background: #fff; filter: none; transform: none; }
+.btn:active, .p-next a:active b { translate: 3px 3px; box-shadow: 0 0 0 var(--ink); transition-duration: 0.05s; }
+.btn--primary, .btn--primary:hover { background: var(--action); color: var(--on-action); }
+.btn--primary:hover { background: color-mix(in srgb, var(--action) 88%, #fff); }
+.btn--sm { height: 32px; margin-block: 0; padding: 0 14px; gap: 6px; font-size: 14px; border-radius: 8px; box-shadow: 2px 2px 0 var(--ink); }
+.btn--sm:hover { box-shadow: 3px 3px 0 var(--ink); }
+.btn--sm:active { translate: 2px 2px; }
+.p-next a b { height: auto; min-height: 44px; padding-block: 10px; line-height: 1.25; white-space: normal; }
+.p-next a { text-decoration: none; }
+
+/* On the blue band: primary turns white, secondary is a white outline. Same shadow. */
+.cta-band .band .btn { background: transparent; color: var(--on-accent); border-color: var(--on-accent); box-shadow: var(--sh-btn); }
+.cta-band .band .btn:hover { background: rgba(255, 255, 255, 0.14); box-shadow: var(--sh-btn-up); filter: none; }
+.cta-band .band .btn--primary, .cta-band .band .btn--primary:hover { background: var(--on-accent); color: var(--ink); border-color: var(--ink); }
+.cta-band .band .btn--primary:hover { background: #fff; }
+.band-actions .cta-row .btn { height: 44px; }
+
+/* ---- Quiet links: inline text, an orange marker fills in under the word ---- */
+.link-quiet {
+  color: var(--action); font-weight: 700; text-decoration: underline 2px color-mix(in srgb, var(--action) 40%, transparent); text-underline-offset: 4px;
+  background: linear-gradient(var(--action-soft), var(--action-soft)) 0 100% / 100% 0 no-repeat;
+  transition: background-size 0.2s ease, text-decoration-color 0.2s ease;
+}
+.link-quiet:hover { text-decoration-color: var(--action); background-size: 100% 100%; }
+
+/* ---- Clickable cards: same border, shadow and motion as buttons, one step bigger ---- */
+.pcard, .ct-card, .vid, .mail-strip {
+  border: var(--ui-bw) solid var(--ink); border-radius: var(--r); box-shadow: var(--sh-card); transform: none;
+  transition: translate 0.18s var(--ease-pop), box-shadow 0.18s var(--ease-pop), background-color 0.15s ease;
+}
+.pcard:hover, .ct-card:hover, .vid:hover, .mail-strip:hover { translate: -3px -3px; box-shadow: var(--sh-card-up); transform: none; }
+.pcard:active, .ct-card:active, .vid:active, .mail-strip:active { translate: 2px 2px; box-shadow: 2px 2px 0 var(--ink); transition-duration: 0.05s; }
+.vid { background: var(--card); }
+.vid .play { border: var(--ui-bw) solid var(--ink); transition: scale 0.2s var(--ease-pop); }
+.vid:hover .play { scale: 1.1; }
+.pcard .more { text-decoration-color: color-mix(in srgb, var(--action) 40%, transparent); }
+.pcard:hover .more { text-decoration-color: var(--action); }
+
+/* Round icon buttons inside cards: fill orange when the card is hovered. */
+.ct-card .ct-icon { transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, rotate 0.25s var(--ease-pop); }
+.ct-card:hover .ct-icon { rotate: -8deg; }
+
+/* "Prefer a call?" is a whole-card link now, like LinkedIn and CV. */
+.ct-card--band {
+  justify-content: flex-end; gap: 10px; min-height: 0; padding: 42px 35px 35px;
+  color: var(--on-accent); background: var(--accent); box-shadow: var(--sh-card);
+}
+.ct-card--band:hover { background: color-mix(in srgb, var(--accent) 92%, #fff); }
+.ct-card--band .ct-title { font: 400 clamp(2.25rem, 1.5rem + 2vw, 3.4rem)/1.02 var(--f-display); letter-spacing: -0.015em; max-width: 9ch; }
+.ct-card--band .ct-text { max-width: 36ch; line-height: var(--u); opacity: 0.92; }
+.ct-card--band .ct-sub { margin-top: 4px; font-size: 0.85rem; color: #FFE98A; text-decoration: underline 1.5px transparent; text-underline-offset: 4px; transition: text-decoration-color 0.15s ease; }
+.ct-card--band:hover .ct-sub { text-decoration-color: currentColor; }
+.ct-card--band .ct-icon { top: 24px; right: 24px; width: 48px; height: 48px; background: var(--on-accent); color: var(--ink); z-index: 1; }
+.ct-card--band .ct-icon svg { width: 20px; height: 20px; }
+.ct-card--band:hover .ct-icon { background: var(--action); color: var(--on-action); border-color: var(--ink); }
+.ct-card--band .scribble::after { z-index: 0; }
+.ct-card--band .ct-title .scribble { isolation: isolate; }
+
+/* ---- Small controls on media: same language, small size ---- */
+.loop-toggle {
+  height: 30px; padding: 0 12px; display: inline-flex; align-items: center;
+  font: 700 13px/1 var(--f-body); letter-spacing: 0; color: var(--ink); background: var(--card);
+  border: var(--ui-bw) solid var(--ink); border-radius: 8px; box-shadow: 2px 2px 0 var(--ink);
+  transition: translate 0.15s var(--ease-pop), box-shadow 0.15s var(--ease-pop);
+}
+.loop-toggle:hover { background: #fff; color: var(--ink); translate: -1px -1px; box-shadow: 3px 3px 0 var(--ink); }
+.loop-toggle:active { translate: 2px 2px; box-shadow: 0 0 0 var(--ink); }
+.lb-nav, .lb-close {
+  border: var(--ui-bw) solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
+  transition: translate 0.15s var(--ease-pop), box-shadow 0.15s var(--ease-pop), background-color 0.15s ease;
+}
+.lb-nav:hover, .lb-close:hover { translate: -1px -1px; box-shadow: 3px 3px 0 var(--ink); background: var(--action); color: var(--on-action); }
+.lb-nav:active, .lb-close:active { translate: 2px 2px; box-shadow: 0 0 0 var(--ink); }
+
+/* ---- Mining Rights choices: secondary buttons that wrap; primary for start / play again ---- */
+.mr .choices { gap: 12px; }
+.mr .choices button {
+  padding: 10px 16px; font: 600 15px/1.35 var(--f-body); color: var(--ink); background: var(--card);
+  border: var(--ui-bw) solid var(--ink); border-radius: var(--r); box-shadow: var(--sh-btn);
+  transition: translate 0.15s var(--ease-pop), box-shadow 0.15s var(--ease-pop), background-color 0.15s ease;
+}
+.mr .choices button:hover:not(.off) { translate: -2px -2px; box-shadow: var(--sh-btn-up); background: #fff; }
+.mr .choices button:active:not(.off) { translate: 3px 3px; box-shadow: 0 0 0 var(--ink); }
+.mr .choices .primary, .mr .choices .primary:hover:not(.off), .mr .choices #go, .mr .choices #go:hover { background: var(--action); color: var(--on-action); }
+.mr .choices button.off { border-style: dashed; border-color: var(--line); box-shadow: none; background: transparent; color: var(--ink-3); }
+.mr .choices button.back-inline, .mr .choices button.back-inline:hover {
+  padding: 2px 0; border: 0; box-shadow: none; background: none; translate: none;
+  color: var(--action); font-weight: 700; text-decoration: underline 2px color-mix(in srgb, var(--action) 40%, transparent); text-underline-offset: 4px;
+}
+.mr .choices button.back-inline:hover { text-decoration-color: var(--action); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .p-next a b, .pcard, .ct-card, .vid, .mail-strip, .loop-toggle, .lb-nav, .lb-close, .mr .choices button, .arr, .vid .play, .ct-card .ct-icon { transition: none; }
+  .btn:hover, .p-next a:hover b, .pcard:hover, .ct-card:hover, .vid:hover, .mail-strip:hover, .mr .choices button:hover, :is(a, button):hover .arr, .vid:hover .play, .ct-card:hover .ct-icon { translate: none; scale: none; rotate: none; }
+}
