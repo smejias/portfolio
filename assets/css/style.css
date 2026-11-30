@@ -2128,3 +2128,21 @@ a.book.is-away { opacity: 0; translate: 0 24px; pointer-events: none; visibility
   .quest-panel { margin-left: calc(var(--qw) - 320px); transform-origin: 100% 0; }
   .quest-toast { left: auto; right: 0; transform-origin: 100% 0; }
 }
+
+/* ---------- Mobile dock: the mission pill and the booking button share one baseline ---------- */
+@media (max-width: 720px) {
+  :root { --dock-b: max(14px, env(safe-area-inset-bottom)); --dock-h: 48px; }
+  .book { bottom: var(--dock-b); height: var(--dock-h); }
+  .quest { bottom: var(--dock-b); }
+  .quest-pill.btn { height: var(--dock-h); font-size: 15px; }
+}
+@media (max-width: 400px) {
+  .book { padding: 0 14px 0 12px; gap: 8px; font-size: 14px; }
+  .book svg { width: 18px; height: 18px; }
+  .quest-pill.btn { padding: 0 12px; gap: 8px; font-size: 14px; }
+  .quest-pips { gap: 3px; }
+  .quest-pips i { width: 8px; height: 8px; }
+}
+@media (max-width: 340px) {
+  .quest:not(.is-complete) .quest-word { display: none; }
+}
