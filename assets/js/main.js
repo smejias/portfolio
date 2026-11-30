@@ -652,6 +652,148 @@
     targets.forEach(function (t) { io.observe(t); });
   }
 
+  /* ---------- Mission: a tiny goal tracker. Progress lives on this device only. ---------- */
+  var MISSION_KEY = 'sm-mission-v1';
+  var MISSION = [
+    { id: 'work',   title: 'Review the work',   hint: 'Open any project page.' },
+    { id: 'study',  title: 'Read a case study', hint: 'Get to the end of Into the Wild.' },
+    { id: 'career', title: 'Trace the career',  hint: 'Read through the About page.' },
+    { id: 'hello',  title: 'Say hello',         hint: 'Copy my email, book a call, grab the CV or open LinkedIn.' }
+  ];
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var mission = null, missionMem = null, missionToastT = 0;
+
+  function missionLoad() {
+    var raw = null, s = null;
+    try { raw = window.localStorage.getItem(MISSION_KEY); } catch (e) { raw = missionMem; }
+    try { s = JSON.parse(raw); } catch (e) { s = null; }
+    s = s || {};
+    return { done: s.done || {}, hidden: !!s.hidden, fresh: !raw };
+  }
+  function missionSave() {
+    var raw = JSON.stringify({ done: mission.done, hidden: mission.hidden });
+    missionMem = raw;
+    try { window.localStorage.setItem(MISSION_KEY, raw); } catch (e) {}
+  }
+  function missionEl() { return doc.getElementById('quest'); }
+
+  function missionBuild() {
+    var el = doc.createElement('aside');
+    el.className = 'quest';
+    el.id = 'quest';
+    el.setAttribute('aria-label', 'Mission');
+    var items = MISSION.map(function (o) {
+      return '<li data-q="' + o.id + '"><span class="quest-box">' + CHECK_SVG + '</span>' +
+        '<span class="quest-txt"><b><span class="sr-only quest-state"></span>' + o.title + '</b><small>' + o.hint + '</small></span></li>';
+    }).join('');
+    var pips = MISSION.map(function () { return '<i></i>'; }).join('');
+    el.innerHTML =
+      '<div class="quest-panel" id="quest-panel" hidden>' +
+        '<span class="quest-tape" aria-hidden="true"></span>' +
+        '<p class="quest-kicker">Mission brief</p>' +
+        '<p class="quest-title">Get to know the designer</p>' +
+        '<ol class="quest-list">' + items + '</ol>' +
+        '<p class="quest-thanks" hidden>Thanks for taking the tour.</p>' +
+        '<p class="quest-note">Saved on this device only. <button type="button" class="quest-hide">Hide mission</button></p>' +
+      '</div>' +
+      '<p class="quest-toast" role="status" aria-live="polite"></p>' +
+      '<button class="btn quest-pill" type="button" aria-expanded="false" aria-controls="quest-panel">' +
+        '<span class="quest-pips" aria-hidden="true">' + pips + '</span>' +
+        '<span class="quest-label"><span class="quest-word">Mission</span> <b class="quest-count"></b></span>' +
+      '</button>';
+    doc.body.appendChild(el);
+
+    var pill = $('.quest-pill', el), panel = $('.quest-panel', el);
+    function setOpen(open) {
+      panel.hidden = !open;
+      pill.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) $('.quest-toast', el).classList.remove('is-on');
+    }
+    pill.addEventListener('click', function () { setOpen(panel.hidden); });
+    $('.quest-hide', el).addEventListener('click', function () {
+      mission.hidden = true; missionSave(); el.parentNode.removeChild(el);
+    });
+    doc.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !panel.hidden) { setOpen(false); pill.focus(); } });
+    doc.addEventListener('click', function (ev) { if (!panel.hidden && !el.contains(ev.target)) setOpen(false); });
+    if (mission.fresh && !reduce) {
+      pill.classList.add('ping');
+      pill.addEventListener('animationend', function () { pill.classList.remove('ping'); });
+    }
+    missionSave();
+  }
+
+  function missionRender(just) {
+    var el = missionEl();
+    if (!el) return;
+    var n = 0, next = null;
+    MISSION.forEach(function (o) { if (mission.done[o.id]) n++; else if (!next) next = o.id; });
+    var all = n === MISSION.length;
+    $$('.quest-list li', el).forEach(function (li) {
+      var id = li.getAttribute('data-q'), d = !!mission.done[id];
+      li.classList.toggle('is-done', d);
+      li.classList.toggle('is-next', !d && id === next);
+      $('.quest-state', li).textContent = d ? 'Done: ' : 'To do: ';
+      $('.quest-box', li).classList.toggle('just', id === just);
+    });
+    $$('.quest-pips i', el).forEach(function (p, i) { p.classList.toggle('on', i < n); });
+    el.classList.toggle('is-complete', all);
+    $('.quest-word', el).textContent = all ? 'Mission complete' : 'Mission';
+    var c = $('.quest-count', el); c.textContent = n + '/' + MISSION.length; c.hidden = all;
+    $('.quest-title', el).textContent = all ? 'Mission complete' : 'Get to know the designer';
+    $('.quest-kicker', el).textContent = all ? 'Debrief' : 'Mission brief';
+    $('.quest-thanks', el).hidden = !all;
+  }
+
+  function missionToast(text) {
+    var el = missionEl();
+    if (!el || !$('.quest-panel', el).hidden) return;
+    var t = $('.quest-toast', el);
+    t.textContent = text;
+    t.classList.add('is-on');
+    clearTimeout(missionToastT);
+    missionToastT = setTimeout(function () { t.classList.remove('is-on'); }, 3800);
+  }
+
+  function missionDo(id) {
+    if (!mission || mission.hidden || mission.done[id]) return;
+    mission.done[id] = 1;
+    missionSave();
+    missionRender(id);
+    var all = MISSION.every(function (o) { return mission.done[o.id]; });
+    var o = MISSION.filter(function (x) { return x.id === id; })[0];
+    missionToast(all ? 'Mission complete. Thanks for the visit.' : 'Objective complete: ' + o.title);
+  }
+
+  function missionWatch(el, id) {
+    if (!el || el.__mq || mission.done[id]) return;
+    el.__mq = true;
+    if (!hasIO) { missionDo(id); return; }
+    var io = new IntersectionObserver(function (es) {
+      if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); missionDo(id); }
+    }, { threshold: 0.15 });
+    io.observe(el);
+  }
+
+  function initMission(scope) {
+    if (!mission) mission = missionLoad();
+    if (mission.hidden) return;
+    if (!missionEl()) {
+      missionBuild();
+      doc.addEventListener('click', function (ev) {
+        if (mission.hidden) return;
+        var t = ev.target.closest && ev.target.closest('a, button');
+        if (!t || t.closest('#quest')) return;
+        var href = t.getAttribute('href') || '';
+        if (t.hasAttribute('data-copy') || /calendar\.app\.google|linkedin\.com|^mailto:|\.pdf$/i.test(href)) missionDo('hello');
+      }, true);
+    }
+    var h1 = $('main h1', scope || doc), title = h1 ? h1.textContent : '';
+    if ($('.page-head--card', scope || doc) || /into the wild/i.test(title)) missionDo('work');
+    if (/into the wild/i.test(title)) missionWatch($('.p-next', scope || doc), 'study');
+    if (/about me/i.test(title)) missionWatch($('.cta-band', scope || doc), 'career');
+    missionRender();
+  }
+
   function init(scope) {
     scope = scope || doc;
     initLoopVideos(scope);
@@ -665,6 +807,7 @@
     initProjectStick(scope);
     initToc(scope);
     initBookFloat();
+    initMission(scope);
     scheduleRhythm();
   }
 

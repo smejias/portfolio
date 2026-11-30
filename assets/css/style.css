@@ -1994,3 +1994,68 @@ h1 .scribble::after {
 /* Floating button steps aside while a page-level "Book a meeting" is on screen. */
 a.book { transition: opacity 0.2s ease, translate 0.2s ease, filter 0.15s ease, box-shadow 0.15s ease; }
 a.book.is-away { opacity: 0; translate: 0 24px; pointer-events: none; visibility: hidden; transition: opacity 0.2s ease, translate 0.2s ease, visibility 0s 0.2s; }
+
+/* ---------- Mission (goal tracker) ---------- */
+.quest {
+  position: fixed; z-index: 55; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: flex-start; gap: 14px; pointer-events: none;
+}
+.quest > * { pointer-events: auto; }
+.quest-pill.btn { margin: 0; height: 44px; padding: 0 16px 0 14px; gap: 10px; }
+.quest-pips { display: inline-flex; gap: 4px; }
+.quest-pips i { width: 9px; height: 9px; border: 2px solid var(--ink); border-radius: 50%; background: transparent; transition: background-color 0.25s ease; }
+.quest-pips i.on { background: var(--accent); }
+.quest-count { font: 700 15px/1 var(--f-body); margin-left: 2px; opacity: 0.7; }
+.quest-pill.ping { position: relative; }
+.quest-pill.ping::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; border: 2px solid var(--accent); pointer-events: none; animation: quest-ping 1.4s ease-out 1.2s 2 both; }
+@keyframes quest-ping { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.18, 1.5); opacity: 0; } }
+
+.quest-panel {
+  position: relative; width: min(320px, calc(100vw - 28px)); padding: 24px 20px 16px;
+  background: var(--card); border: var(--ui-bw) solid var(--ink); border-radius: var(--r-lg);
+  box-shadow: 0 12px 32px rgba(22, 33, 62, 0.16), 0 2px 0 rgba(22, 33, 62, 0.08);
+  transform-origin: 0 100%; animation: quest-in 0.24s var(--ease-pop);
+}
+.quest-panel[hidden] { display: none; }
+@keyframes quest-in { from { opacity: 0; transform: translateY(10px) scale(0.97); } to { opacity: 1; transform: none; } }
+.quest-tape { position: absolute; top: -11px; left: 22px; width: 64px; height: 20px; transform: rotate(-3deg); background: rgba(255, 214, 102, 0.85); border: 1px solid rgba(22, 33, 62, 0.14); }
+.quest-kicker { margin: 0; font: 500 11px/1 var(--f-mono); letter-spacing: 0.14em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 62%, transparent); }
+.quest-title { margin: 8px 0 12px; font: 400 22px/1.15 var(--f-display); color: var(--ink); }
+.quest-list { list-style: none; margin: 0; padding: 0; }
+.quest-list li { display: flex; gap: 12px; align-items: flex-start; padding: 11px 0; border-top: 1px dashed rgba(22, 33, 62, 0.28); }
+.quest-box {
+  flex: none; width: 24px; height: 24px; margin-top: 1px; display: grid; place-items: center;
+  border: var(--ui-bw) solid var(--ink); border-radius: 6px; background: var(--card); color: var(--on-accent);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.quest-box svg { width: 15px; height: 15px; opacity: 0; }
+.quest-list li.is-next .quest-box { box-shadow: 0 0 0 4px var(--action-soft); border-color: var(--action); }
+.quest-list li.is-done .quest-box { background: var(--accent); }
+.quest-list li.is-done .quest-box svg { opacity: 1; }
+.quest-box.just svg { animation: quest-stamp 0.5s var(--ease-pop) both; }
+@keyframes quest-stamp { 0% { scale: 1.9; rotate: -16deg; opacity: 0; } 55% { scale: 0.9; rotate: 4deg; opacity: 1; } 100% { scale: 1; rotate: 0deg; opacity: 1; } }
+.quest-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.quest-txt b { font: 700 15px/1.25 var(--f-body); color: var(--ink); }
+.quest-txt small { font: 400 13px/1.35 var(--f-body); color: color-mix(in srgb, var(--ink) 66%, transparent); }
+.quest-list li.is-done .quest-txt b { color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.quest-thanks { margin: 4px 0 0; padding-top: 12px; border-top: 1px dashed rgba(22, 33, 62, 0.28); font: 600 14px/1.3 var(--f-body); color: var(--ink); }
+.quest-note { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed rgba(22, 33, 62, 0.28); font: 400 12px/1.4 var(--f-body); color: color-mix(in srgb, var(--ink) 60%, transparent); }
+.quest-hide { padding: 0; margin-left: 4px; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.quest-hide:hover { color: var(--ink); }
+
+.quest-toast {
+  position: absolute; left: 0; bottom: 58px; margin: 0; max-width: min(300px, calc(100vw - 28px)); width: max-content;
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px; pointer-events: none;
+  background: var(--card); color: var(--ink); border: var(--ui-bw) solid var(--ink); border-radius: var(--r);
+  box-shadow: 0 8px 22px rgba(22, 33, 62, 0.16); font: 600 14px/1.3 var(--f-body);
+  opacity: 0; translate: 0 8px; transition: opacity 0.2s ease, translate 0.25s var(--ease-pop);
+}
+.quest-toast:empty { display: none; }
+.quest-toast::before { content: "✓"; flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800; }
+.quest-toast.is-on { opacity: 1; translate: 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .quest-panel, .quest-box.just svg, .quest-pill.ping::after { animation: none; }
+  .quest-toast { transition: opacity 0.2s ease; translate: 0 0; }
+}
+@media print { .quest { display: none; } }
