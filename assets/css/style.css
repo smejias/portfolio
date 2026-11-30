@@ -24,6 +24,7 @@
   --line: rgba(23, 33, 43, 0.20);
   --line-soft: rgba(23, 33, 43, 0.09);
   --grid: #DAD7C9;
+  --dot: #C8C4B3;
   --accent: #2A44C4;
   --accent-soft: rgba(42, 69, 201, 0.13);
   --mark: rgba(42, 68, 196, 0.25);   /* highlighter band under marked words: stronger than --accent-soft on purpose */
@@ -63,11 +64,10 @@ body {
   margin: 0;
   background-color: var(--paper);
   /* Rules sit on the boundary of each cell; text baselines rest just above them. */
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  /* Dot-grid paper: one small dot where each pair of rules used to cross. */
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.6px);
   background-size: var(--u) var(--u);
-  background-position: -1px -1px;
+  background-position: calc(var(--u) / -2) calc(var(--u) / -2);
   color: var(--ink);
   font-family: var(--f-body);
   font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
